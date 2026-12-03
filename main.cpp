@@ -45,6 +45,14 @@ namespace tretyakov
     return r;
   }
 
+  void clear(IDraw** shps, const size_t size)
+  {
+    for (size_t i = 0; i < size; ++i)
+    {
+      delete shps[i];
+    }
+  }
+
   void points(const IDraw& shp, p_t** pts, size_t& sz)
   {
     const p_t first = shp.begin();
@@ -75,6 +83,11 @@ namespace tretyakov
     }
     sz = sz_res;
     *pts = res;
+  }
+
+  void points(const IDraw* const* shps, size_t sz_shps, p_t** pts, size_t& sz)
+  {
+
   }
 
   struct Pt: IDraw
@@ -125,22 +138,88 @@ namespace tretyakov
       return b_;
     }
   }
+
+  struct frame_t
+  {
+    p_t aa; // АА - левый нижний
+    p_t bb; // bb - верхний правый
+  };
+
+  frame_t frame(const p_t* pts, size_t sz)
+  {
+    assert(sz > 0 && "sz should be at least 1");
+    int minx = pts[0].x;
+    int maxx = minx;
+    int miny = pts[0].y;
+    int maxy = miny;
+    for (size_t i = 1; i < sz; ++i)
+    {
+      const int x = pts[i].x;
+      const int y = pts[i].y;
+      minx = std::min(minx, x);
+      maxx = std::max(maxx, x);
+      miny = std::min(miny, y);
+      maxy = std::max(maxy, y);
+    }
+    const p_t aa{minx, miny};
+    const p_t bb{maxx, maxy};
+    return {aa, bb};
+  }
+  size_t cols(frame_t fr)
+  {
+    return fr.bb.x - fr.aa.x;
+  }
+  size_t rows(frame_t fr)
+  {
+    return fr.bb.y - fr.aa.y;
+  }
+  char* canvas(frame_t fr)
+  {
+    return new char[cols(fr) * rows(fr)];
+  }
+  void draw(frame_t fr, char*, const p_t* pts, size_t size);
+  void out(std::ostream& os, frame_t fr, const char* cnv)
+  {
+    for (size_t i = 0; i < rows(fr); ++i)
+    {
+      for (size_t j = 0; j < cols(fr); ++j)
+      {
+        os << cnv[i * cols(fr) + j];
+      }
+    }
+  }
 }
 
 int main()
 {
-  tretyakov::p_t point = {1, 2};
-  tretyakov::p_t exp_a = {0, 0}, exp_b = {5, 5};
-  tretyakov::IDraw* shp = new tretyakov::Pt(point);
-  tretyakov::IDraw* shp2 = new tretyakov::Seg(exp_a, exp_b);
-  tretyakov::p_t* dots = nullptr;
-  tretyakov::p_t* dots2[2] = {nullptr, nullptr};
+  using namespace tretyakov;
+  constexpr size_t SIZE = 3;
+  IDraw* shps[SIZE] = {};
+  try
+  {
+    shps[0] = new Pt(p_t{1, 2});
+    shps[1] = new Pt(p_t{6, 7});
+    shps[2] = new Pt(p_t{-2, -4});
+  }
+  catch(const std::exception& e)
+  {
+    std::cerr << e.what() << '\n';
+    clear(shps, SIZE);
+  }
+  
+  p_t point = {1, 2};
+  p_t exp_a = {0, 0}, exp_b = {5, 5};
+  IDraw* shp = new Pt(point);
+  IDraw* shp2 = new Seg(exp_a, exp_b);
+  p_t* dots[1] = {};
+  p_t* dots2[2] = {nullptr, nullptr};
   size_t sz = 0;
   size_t sz2 = 0;
   try
   {
-    points(*shp, &dots, sz);
+    points(*shp, dots, sz);
     points(*shp2, dots2, sz2);
+    points(shps, SIZE, dots, sz);
   }
   catch (const std::exception& e)
   {
@@ -150,13 +229,18 @@ int main()
   }
   assert(sz == 1 && "bad points extraction");
   assert(sz2 == 2 && "bad seg extraction");
-  assert(dots[0] == point && "bad point inside");
+  assert(dots[0][0] == point && "bad point inside");
   assert(dots2[0][0] == exp_a && "bad point A inside Seg");
   assert(dots2[0][1] == exp_b && "bad point B inside Seg");
+  frame_t fr = frame(dots[0], sz);
+  char* cnv = canvas(fr);
+  draw(fr, cnv, dots[0], sz);
+  out(std::cout, fr, cnv);
   delete [] dots;
   delete [] dots2[0];
   delete shp;
   delete shp2;
+  clear(shps, SIZE);
   return 0;
 }
 

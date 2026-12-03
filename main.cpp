@@ -177,7 +177,7 @@ namespace tretyakov
   {
     return new char[cols(fr) * rows(fr)];
   }
-  void draw(frame_t fr, char*, const p_t* pts, size_t size);
+  void draw(frame_t fr, char* cnv, const p_t* pts, size_t size);
   void out(std::ostream& os, frame_t fr, const char* cnv)
   {
     for (size_t i = 0; i < rows(fr); ++i)

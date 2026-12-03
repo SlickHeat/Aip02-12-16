@@ -178,6 +178,25 @@ namespace tretyakov
     return new char[cols(fr) * rows(fr)];
   }
   void draw(frame_t fr, char* cnv, const p_t* pts, size_t size);
+  {
+    const size_t r = rows(fr);
+    const size_t c = cols(fr);
+    for (size_t i = 0; i < r * c; ++i)
+    {
+      cnv[i] = ".";
+    }
+    for (size_t i = 0; i < size; ++i)
+    {
+      const int x = pts[i].x;
+      const int y = pts[i].y;
+      if (x >= fr.aa.x && x <= fr.bb.x && y >= fr.aa.y && y <= fr.bb.y)
+      {
+        size_t col = x - fr.aa.x;
+        size_t row = fr.bb.y - y;
+        cnv[row * c + col] = "#";
+      }
+    }
+  }
   void out(std::ostream& os, frame_t fr, const char* cnv)
   {
     for (size_t i = 0; i < rows(fr); ++i)

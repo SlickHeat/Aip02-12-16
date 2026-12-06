@@ -87,7 +87,42 @@ namespace tretyakov
 
   void points(const IDraw* const* shps, size_t sz_shps, p_t** pts, size_t& sz)
   {
-
+    p_t* res = nullptr;
+    size_t total_sz = 0;
+    size_t cap = 0;
+    for (size_t i = 0; i < sz_shps; ++i)
+    {
+      if (shps[i] == nullptr)
+      {
+        continue;
+      }
+      p_t* curr_pts = nullptr;
+      size_t curr_sz = 0;
+      points(*shps[i], &curr_pts, curr_sz);
+      if (total_sz + curr_sz > cap)
+      {
+        p_t* tmp = new p_t[total_sz + curr_sz];
+        for (size_t j = 0; j < total_sz; ++j)
+        {
+          tmp[j] = curr_pts[j];
+        }
+        for (size_t j = 0; j < curr_sz; ++j)
+        {
+          tmp[total_sz + j] = curr_pts[j];
+        }
+        delete[] res;
+        delete[] curr_pts;
+        res = tmp;
+        cap = total_sz * curr_sz;
+      }
+      total_sz += curr_sz;
+    }
+    if (res == nullptr)
+    {
+      res = new p_t[0];
+    }
+    sz = total_sz;
+    *pts = res;
   }
 
   struct Pt: IDraw

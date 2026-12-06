@@ -89,7 +89,6 @@ namespace tretyakov
   {
     p_t* res = nullptr;
     size_t total_sz = 0;
-    size_t cap = 0;
     for (size_t i = 0; i < sz_shps; ++i)
     {
       if (shps[i] == nullptr)
@@ -99,13 +98,9 @@ namespace tretyakov
       p_t* curr_pts = nullptr;
       size_t curr_sz = 0;
       points(*shps[i], &curr_pts, curr_sz);
-      if (total_sz + curr_sz > cap)
+      if (curr_sz > 0)
       {
-        p_t* tmp = new p_t[total_sz + curr_sz];
-        for (size_t j = 0; j < total_sz; ++j)
-        {
-          tmp[j] = curr_pts[j];
-        }
+        p_t* tmp = extend(res, total_sz, curr_sz);
         for (size_t j = 0; j < curr_sz; ++j)
         {
           tmp[total_sz + j] = curr_pts[j];
@@ -113,9 +108,8 @@ namespace tretyakov
         delete[] res;
         delete[] curr_pts;
         res = tmp;
-        cap = total_sz * curr_sz;
+        total_sz += curr_sz;
       }
-      total_sz += curr_sz;
     }
     if (res == nullptr)
     {
